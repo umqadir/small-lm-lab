@@ -80,14 +80,22 @@ Validation loss: `analysis/emergence/final/figures/loss.png`.
 
 ### Replication and depth controls
 
-| Run | Params | Tokens | Crossing end | Bootstrap crossing | Peak max prefix-matching | Heads above 0.2 at end |
-|---|---:|---:|---:|---|---:|---|
-| size30m, seed 1 | 34,087,424 | 2,000,011,264 | 48,005,120 | 48,005,120 to 48,005,120 | 0.6212 | L4H4, L4H7, L5H1, L6H0 |
-| size30m, seed 2 | 34,087,424 | 64,012,288 | 64,012,288 | 64,012,288 to 64,012,288 | 0.3434 | L5H5, L5H7 |
-| 1 layer | 11,601,408 | 64,012,288 | none | 1,000 of 1,000 resamples uncrossed | 0.0064 | none |
-| 2 layers, attention only | 10,487,296 | 64,012,288 | none | 1,000 of 1,000 resamples uncrossed | 0.0132 | none |
+| Run | Params | Tokens | Crossing end | Bootstrap crossing | Peak max prefix-matching | Heads above 0.2 at end | Registered expectation (`docs/PROTOCOL.md`, amendment 2026-07-26, item 10) |
+|---|---:|---:|---:|---|---:|---|---|
+| size30m, seed 1 | 34,087,424 | 2,000,011,264 | 48,005,120 | 48,005,120 to 48,005,120 | 0.6212 | L4H4, L4H7, L5H1, L6H0 | |
+| size30m, seed 2 | 34,087,424 | 64,012,288 | 64,012,288 | 64,012,288 to 64,012,288 | 0.3434 | L5H5, L5H7 | |
+| 1 layer | 11,601,408 | 64,012,288 | none | 1,000 of 1,000 resamples uncrossed | 0.0064 | none | no induction heads (cannot compose induction circuit) |
+| 2 layers, attention only | 10,487,296 | 64,012,288 | none | 1,000 of 1,000 resamples uncrossed | 0.0132 | none | induction heads (minimal induction-forming system); not formed by 64M tokens. Depth comparison uninformative as run |
 
 Seed-to-seed crossing ratio 1.33; registered replication bound 2x.
+
+### Prior work
+
+| Source | Models | Induction phase change (tokens) |
+|---|---|---|
+| Olsson et al. 2022, "In-context Learning and Induction Heads", Transformer Circuits Thread (arXiv:2209.11895) | language models, Argument 1 | roughly 2.5e9 to 5e9 |
+| Olsson et al. 2022, Model Details | small models, 1 to 6 layers, ~1e6 tokens/step | approximately 1e9 to 3e9 |
+| This study, size30m seed 1 | 34,087,424 params, 16,384 tokens/step | 24,002,560 to 48,005,120 |
 
 ### Causal battery
 
@@ -117,7 +125,7 @@ Causal checkpoints 16M, 24M and 32M: no head above 0.2, battery not run.
 
 | ID | Prediction | Measured | Verdict |
 |---|---|---|---|
-| P1 (primary) | crossing closes at or below 200M tokens; point 48M | 48,005,120 | held, point hit |
+| P1 (primary) | crossing closes at or below 200M tokens; point 48M | 48,005,120 | held (registered bound, at or below 200M). 48M point estimate recorded 2026-07-26, same day as a monitoring read of another run (`abl_lr1.2e-3`, 0.096 at 40,009,728 tokens against 0.1; `analysis/emergence/monitoring_prefix_read_2026-07-26.json`): not a blind point prediction |
 | P2 | at least one head above 0.2 at final; point 1-4 heads, layers 2-6 | 4 heads, layers 4-6 | held |
 | P3 | at most 3 grid points inside crossing | 1 | held |
 | P4 | previous-token head above 0.3 before crossing | 0.6228 at 24,002,560 | held |
@@ -151,6 +159,12 @@ Interpolated modified Kneser-Ney, order 5, KenLM, full train split per domain, s
 KenLM pruning `0 1 1 2 2` (not fixed by the protocol).
 
 Artifacts: `analysis/emergence/final/`, `analysis/evaluation/`.
+
+### Limitations
+
+| Item | Detail | Source |
+|---|---|---|
+| Abruptness test resolution set by the checkpoint grid | FineWeb-Edu val-loss improvement, 1,015,808 to 2,000,011,264 tokens: 3.4248 nats. Per interval near the crossing: 0.2188 (24,002,560 to 32,014,336), 0.2460 (32,014,336 to 48,005,120). F at or below 0.10 (0.342 nats) reachable only by a one-interval crossing | `analysis/emergence/final/stage_a_abruptness.json` |
 
 ## Throughput and cost
 
